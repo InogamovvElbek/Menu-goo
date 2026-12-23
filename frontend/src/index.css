@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/* Theme is chosen by the user (sun/moon button) and stored; see theme.tsx and index.html. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  /* Light, clean theme: paper = page, surface = cards, ink = primary text. */
+  --color-paper: #faf8f5;
+  --color-surface: #ffffff;
+  --color-cream: #f3efe9;
+  --color-ink: #1c1917;
+  --color-muted: #6f675e;
+  --color-line: #e8e2da;
+
+  --color-brand-50: #fdf3ee;
+  --color-brand-100: #fbe4d9;
+  --color-brand-200: #f3c3ab;
+  --color-brand-500: #e0592b;
+  --color-brand-600: #cc4b1f;
+  --color-brand-700: #a93c17;
+  --color-brand-900: #6b2610;
+
+  --color-leaf-50: #eaf6ee;
+  --color-leaf-500: #2e9b5a;
+  --color-leaf-700: #1d7442;
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 4px 16px -6px rgb(28 25 23 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(28 25 23 / 0.04), 0 18px 40px -16px rgb(28 25 23 / 0.18);
+}
+
+/* Floor plan materials (light oak by default). */
+:root {
+  --fp-floor-1: #f4ece1;
+  --fp-floor-2: #ebe0d1;
+  --fp-plank: rgb(120 90 60 / 0.16);
+  --fp-wall: #cbb9a4;
+  --fp-daylight: rgb(255 255 255 / 0.6);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0f0d0b;
+  --color-surface: #1a1613;
+  --color-cream: #241e19;
+  --color-ink: #f3ece3;
+  --color-muted: #a39888;
+  --color-line: #2f2822;
+
+  --color-brand-50: #2a170d;
+  --color-brand-100: #3a1f11;
+  --color-brand-200: #7a3a1f;
+  --color-brand-500: #e2663a;
+  --color-brand-600: #e8683a;
+  --color-brand-700: #f08a5d;
+  --color-brand-900: #fbd5c0;
+
+  --color-leaf-50: #12261b;
+  --color-leaf-500: #3fae6b;
+  --color-leaf-700: #7fd8a3;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -16px rgb(0 0 0 / 0.75);
+
+  --fp-floor-1: #2b2019;
+  --fp-floor-2: #1c1410;
+  --fp-plank: rgb(0 0 0 / 0.3);
+  --fp-wall: #4a3a30;
+  --fp-daylight: rgb(255 236 200 / 0.08);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  ::selection {
+    @apply bg-brand-600 text-white;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@utility animate-rise {
+  animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition: opacity 0.55s ease-out, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-18px, 14px) scale(1.08); }
+}
+@utility animate-drift {
+  animation: drift 9s ease-in-out infinite;
+}
+
+@keyframes aurora {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.95; }
+}
+@utility animate-aurora {
+  animation: aurora 7s ease-in-out infinite;
+}
+
+@keyframes bounce-y {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(8px); opacity: 1; }
+}
+@utility animate-bounce-y {
+  animation: bounce-y 1.8s ease-in-out infinite;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes sheet-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@utility animate-sheet {
+  animation: sheet-up 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @media (width >= 40rem) {
+    animation-name: sheet-pop;
+  }
+}
+@utility animate-fade {
+  animation: fade 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(var(--r, 0deg)); }
+}
+@utility animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+
+@keyframes plate-in {
+  from { opacity: 0; transform: rotate(-120deg) scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-plate {
+  animation: plate-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes wipe {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.2; transform: translateX(-8px); }
+  to { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
+}
+@utility animate-wipe {
+  animation: wipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@utility animate-progress {
+  animation: progress linear both;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.1) translate(0, 0); }
+  to { transform: scale(1.2) translate(-2%, -2%); }
+}

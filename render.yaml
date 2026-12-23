@@ -1,0 +1,46 @@
+# Render Blueprint: one free web service and one free PostgreSQL.
+databases:
+  - name: menugo-db
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: menugo
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/v1/health/
+    envVars:
+      # Same Web client ID in both: the backend verifies it, the React build shows the button.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: menugo-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: menugo-db
+          property: port
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: menugo-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: menugo-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: menugo-db
+          property: password

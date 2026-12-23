@@ -1,0 +1,48 @@
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    client_max_body_size 10m;   # dish photo uploads
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Django: REST API, its docs, Django admin and their static files.
+    location ~ ^/(api|django-admin|static)/ {
+        proxy_pass http://backend:8000;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto_or_scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # Uploaded images, straight from the MinIO bucket.
+    location /media/ {
+        proxy_pass http://minio:9000/${MINIO_BUCKET}/;
+        proxy_set_header Host minio:9000;
+        proxy_hide_header x-amz-request-id;
+        proxy_hide_header x-amz-id-2;
+        expires 7d;
+    }
+
+    # Vite puts content-hashed files here, so they can be cached for a long time.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Single-page app: every other path is a React route.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}
+
+# Keep https if a TLS proxy (Caddy, Cloudflare, host nginx) sits in front of this container.
+map $http_x_forwarded_proto $http_x_forwarded_proto_or_scheme {
+    default $http_x_forwarded_proto;
+    ''      $scheme;
+}

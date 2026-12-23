@@ -1,0 +1,17 @@
+.venv
+.git
+.idea
+.claude
+frontend/node_modules
+frontend/dist
+.aws
+.agents
+.codex
+staticfiles
+db.sqlite3
+.env
+.env.*
+.dev-credentials.txt
+**/__pycache__
+*.pyc
+docker-compose*.yml

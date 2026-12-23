@@ -1,0 +1,28 @@
+# MenuGo as one Render service: Django serves the API, the React app and the demo images.
+FROM node:22-alpine AS frontend
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend ./
+ARG VITE_GOOGLE_CLIENT_ID=""
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+RUN npm run build
+
+FROM python:3.14-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    FRONTEND_DIR=/app/frontend_dist SERVE_MEDIA=true DJANGO_DEBUG=false
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY manage.py ./
+COPY root ./root
+COPY apps ./apps
+COPY media ./media
+COPY --from=frontend /app/dist ./frontend_dist
+COPY docker/render-entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh \
+    && DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput \
+    && useradd --system --uid 1000 --no-create-home menugo \
+    && chown -R menugo /app
+USER menugo
+ENTRYPOINT ["/entrypoint.sh"]

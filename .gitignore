@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+!**/.env.example
+db.sqlite3
+*.sqlite3
+# Uploads stay out of git, except the demo dish photos that Render serves.
+media/*
+!media/dishes/
+.venv/
+node_modules/
+.idea/
+.claude/
+__pycache__/
+*.pyc
+.dev-credentials.txt
+.aws/
+.agents/
+.codex/
+staticfiles/
+dist/
